@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { Condition, Join, QueryState, Dialect, Snippet } from '../types/sql';
+import type { Condition, Join, QueryState, Dialect, Snippet, TableInfo } from '../types/sql';
+import { mockSchema } from '../utils/mockSchema';
 
 interface QueryStore extends QueryState {
     setDialect: (dialect: Dialect) => void;
@@ -15,6 +16,11 @@ interface QueryStore extends QueryState {
     removeCondition: (id: string) => void;
     updateCondition: (id: string, updates: Partial<Condition>) => void;
     setLimit: (limit: number | null) => void;
+    setGroupBy: (columns: string[]) => void;
+    setOrderBy: (orderBy: { column: string; direction: 'ASC' | 'DESC' }[]) => void;
+    addTableToSchema: (table: TableInfo) => void;
+    updateTableInSchema: (tableName: string, newTable: TableInfo) => void;
+    removeTableFromSchema: (tableName: string) => void;
     clearQuery: () => void;
 }
 
@@ -23,8 +29,11 @@ const initialState: QueryState = {
     selectColumns: [],
     joins: [],
     whereConditions: [],
+    groupBy: [],
+    orderBy: [],
     limit: null,
     dialect: 'sql',
+    schema: mockSchema,
     savedSnippets: [],
     isGenerating: false,
 };
@@ -55,6 +64,22 @@ export const useQueryStore = create<QueryStore>()(
             })),
 
             setLimit: (limit) => set({ limit }),
+
+            setGroupBy: (groupBy) => set({ groupBy }),
+
+            setOrderBy: (orderBy) => set({ orderBy }),
+
+            addTableToSchema: (table) => set((state) => ({ schema: [...state.schema, table] })),
+
+            updateTableInSchema: (tableName, newTable) => set((state) => ({
+                schema: state.schema.map(t => t.name === tableName ? newTable : t)
+            })),
+
+            removeTableFromSchema: (tableName) => set((state) => ({
+                schema: state.schema.filter(t => t.name !== tableName),
+                fromTable: state.fromTable === tableName ? null : state.fromTable,
+                selectColumns: state.fromTable === tableName ? [] : state.selectColumns
+            })),
 
             setDialect: (dialect) => set({ dialect }),
 

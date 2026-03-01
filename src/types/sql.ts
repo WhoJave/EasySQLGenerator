@@ -46,10 +46,15 @@ export interface QueryState {
     joins: Join[];
     // Where conditions (currently assumed ANDed together for simplicity)
     whereConditions: Condition[];
+    // Advanced Query Capabilities
+    groupBy: string[];
+    orderBy: { column: string; direction: 'ASC' | 'DESC' }[];
     // Optional limits
     limit: number | null;
     // SQL Dialect
     dialect: Dialect;
+    // Current Schema
+    schema: TableInfo[];
     // Saved Snippets
     savedSnippets: Snippet[];
 

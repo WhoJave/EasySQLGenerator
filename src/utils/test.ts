@@ -9,6 +9,9 @@ const testState1: QueryState = {
     whereConditions: [
         { id: '1', column: 'email', operator: 'LIKE', value: '%gmail.com' }
     ],
+    schema: [],
+    groupBy: [],
+    orderBy: [],
     limit: null,
     dialect: 'sql',
     savedSnippets: [],
@@ -27,6 +30,9 @@ const testState2: QueryState = {
         { id: '2', column: 'user_id', operator: '=', value: '123' },
         { id: '3', column: 'status', operator: '=', value: 'PENDING' }
     ],
+    schema: [],
+    groupBy: [],
+    orderBy: [],
     limit: 100,
     dialect: 'sql',
     savedSnippets: [],

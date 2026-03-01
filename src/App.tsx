@@ -1,3 +1,4 @@
+import { SchemaBuilder } from './components/SchemaBuilder';
 import { VisualBuilder } from './components/VisualBuilder';
 import { SqlOutputPanel } from './components/SqlOutputPanel';
 import { SnippetLibrary } from './components/SnippetLibrary';
@@ -14,13 +15,16 @@ function App() {
         </div>
       </header>
 
-      <main style={{ padding: '1rem', display: 'grid', gridTemplateColumns: 'minmax(350px, 1fr) 1fr', gap: '1.5rem', alignItems: 'start' }}>
-        <VisualBuilder />
-        <div>
+      <main style={{ padding: '1rem', display: 'flex', gap: '1.5rem', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+        <div style={{ flex: '1 1 300px', maxWidth: '400px', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+          <SchemaBuilder />
+        </div>
+        <div style={{ flex: '2 1 600px', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+          <VisualBuilder />
+          <SnippetLibrary />
+        </div>
+        <div style={{ flex: '1 1 450px' }}>
           <SqlOutputPanel />
-          <div style={{ marginTop: '1.5rem' }}>
-            <SnippetLibrary />
-          </div>
         </div>
       </main>
     </div>

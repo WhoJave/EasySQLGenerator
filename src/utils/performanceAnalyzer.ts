@@ -1,5 +1,4 @@
 import type { QueryState } from '../types/sql';
-import { mockSchema } from '../utils/mockSchema';
 
 export interface PerformanceIssue {
     type: 'error' | 'warning' | 'info';
@@ -54,8 +53,8 @@ export function analyzeQueryPerformance(state: QueryState): PerformanceIssue[] {
             });
         }
 
-        // Check index usage from mock schema
-        const parentTableInfo = mockSchema.find(t => t.name.toLowerCase() === state.fromTable?.toLowerCase() ||
+        // Check index usage from state schema
+        const parentTableInfo = state.schema.find(t => t.name.toLowerCase() === state.fromTable?.toLowerCase() ||
             // highly native check to support joining table alias logic (users.id) vs (id)
             colName.startsWith(`${t.name.toLowerCase()}.`)
         );

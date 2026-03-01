@@ -33,6 +33,15 @@ export function generateSQL(state: QueryState): string {
         sql += ` WHERE ${conditions.join(' AND ')}`;
     }
 
+    if (state.groupBy && state.groupBy.length > 0) {
+        sql += ` GROUP BY ${state.groupBy.join(', ')}`;
+    }
+
+    if (state.orderBy && state.orderBy.length > 0) {
+        const orders = state.orderBy.map(o => `${o.column} ${o.direction}`);
+        sql += ` ORDER BY ${orders.join(', ')}`;
+    }
+
     if (state.limit !== null && state.limit > 0) {
         sql += ` LIMIT ${state.limit}`;
     }
