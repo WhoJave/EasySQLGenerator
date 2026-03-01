@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 import type { Condition, Join, QueryState, Dialect, Snippet } from '../types/sql';
 
 interface QueryStore extends QueryState {
@@ -9,6 +10,7 @@ interface QueryStore extends QueryState {
     setSelectColumns: (columns: string[]) => void;
     addJoin: (join: Join) => void;
     removeJoin: (id: string) => void;
+    updateJoin: (id: string, updates: Partial<Join>) => void;
     addCondition: (condition: Condition) => void;
     removeCondition: (id: string) => void;
     updateCondition: (id: string, updates: Partial<Condition>) => void;
@@ -27,32 +29,45 @@ const initialState: QueryState = {
     isGenerating: false,
 };
 
-export const useQueryStore = create<QueryStore>((set) => ({
-    ...initialState,
+export const useQueryStore = create<QueryStore>()(
+    persist(
+        (set) => ({
+            ...initialState,
 
-    setFromTable: (table) => set({ fromTable: table }),
+            setFromTable: (table) => set({ fromTable: table }),
 
-    setSelectColumns: (columns) => set({ selectColumns: columns }),
+            setSelectColumns: (columns) => set({ selectColumns: columns }),
 
-    addJoin: (join) => set((state) => ({ joins: [...state.joins, join] })),
+            addJoin: (join) => set((state) => ({ joins: [...state.joins, join] })),
 
-    removeJoin: (id) => set((state) => ({ joins: state.joins.filter(j => j.id !== id) })),
+            removeJoin: (id) => set((state) => ({ joins: state.joins.filter(j => j.id !== id) })),
 
-    addCondition: (condition) => set((state) => ({ whereConditions: [...state.whereConditions, condition] })),
+            updateJoin: (id, updates) => set((state) => ({
+                joins: state.joins.map(j => j.id === id ? { ...j, ...updates } : j)
+            })),
 
-    removeCondition: (id) => set((state) => ({ whereConditions: state.whereConditions.filter(c => c.id !== id) })),
+            addCondition: (condition) => set((state) => ({ whereConditions: [...state.whereConditions, condition] })),
 
-    updateCondition: (id, updates) => set((state) => ({
-        whereConditions: state.whereConditions.map(c => c.id === id ? { ...c, ...updates } : c)
-    })),
+            removeCondition: (id) => set((state) => ({ whereConditions: state.whereConditions.filter(c => c.id !== id) })),
 
-    setLimit: (limit) => set({ limit }),
+            updateCondition: (id, updates) => set((state) => ({
+                whereConditions: state.whereConditions.map(c => c.id === id ? { ...c, ...updates } : c)
+            })),
 
-    setDialect: (dialect) => set({ dialect }),
+            setLimit: (limit) => set({ limit }),
 
-    saveSnippet: (snippet) => set((state) => ({ savedSnippets: [...state.savedSnippets, snippet] })),
+            setDialect: (dialect) => set({ dialect }),
 
-    removeSnippet: (id) => set((state) => ({ savedSnippets: state.savedSnippets.filter(s => s.id !== id) })),
+            saveSnippet: (snippet) => set((state) => ({ savedSnippets: [...state.savedSnippets, snippet] })),
 
-    clearQuery: () => set(initialState),
-}));
+            removeSnippet: (id) => set((state) => ({ savedSnippets: state.savedSnippets.filter(s => s.id !== id) })),
+
+            clearQuery: () => set(initialState),
+        }),
+        {
+            name: 'easysql-storage',
+            // Only persist saved snippets and dialect, so the workspace is fresh but library is kept
+            // Alternatively persist everything. Let's persist everything for a full resume experience.
+        }
+    )
+);
