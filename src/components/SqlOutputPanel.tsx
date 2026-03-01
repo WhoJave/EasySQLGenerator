@@ -1,18 +1,63 @@
 import { useQueryStore } from '../store/useQueryStore';
 import { generateSQL } from '../utils/sqlGenerator';
 import { analyzeQueryPerformance } from '../utils/performanceAnalyzer';
-import { Code, AlertTriangle, Info, CheckCircle } from 'lucide-react';
+import { Code, AlertTriangle, Info, CheckCircle, Copy, Download, CheckCircle2 } from 'lucide-react';
+import { useState } from 'react';
 
 export const SqlOutputPanel: React.FC = () => {
     const state = useQueryStore();
+    const [copied, setCopied] = useState(false);
     const sql = generateSQL(state);
     const issues = analyzeQueryPerformance(state);
 
+    const handleCopy = async () => {
+        try {
+            await navigator.clipboard.writeText(sql);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+        } catch (err) {
+            console.error('Failed to copy text: ', err);
+        }
+    };
+
+    const handleDownload = () => {
+        const element = document.createElement("a");
+        const file = new Blob([sql], { type: 'text/sql' });
+        element.href = URL.createObjectURL(file);
+        element.download = "query.sql";
+        document.body.appendChild(element); // Required for this to work in FireFox
+        element.click();
+        document.body.removeChild(element);
+    };
+
     return (
         <div className="glass-panel" style={{ padding: '1.5rem', minHeight: '60vh', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <Code size={24} color="var(--success)" />
-                <h2 style={{ margin: 0 }}>Generated SQL</h2>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <Code size={24} color="var(--success)" />
+                    <h2 style={{ margin: 0 }}>Generated SQL</h2>
+                </div>
+                {state.fromTable && (
+                    <div style={{ display: 'flex', gap: '0.5rem' }}>
+                        <button
+                            onClick={handleCopy}
+                            style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', padding: '0.4rem 0.8rem', background: 'var(--bg-tertiary)', border: '1px solid var(--border-color)', color: 'var(--text-secondary)', borderRadius: '6px', cursor: 'pointer', fontSize: '0.8rem', transition: 'all 0.2s' }}
+                            onMouseOver={(e) => e.currentTarget.style.color = 'white'}
+                            onMouseOut={(e) => e.currentTarget.style.color = 'var(--text-secondary)'}
+                        >
+                            {copied ? <CheckCircle2 size={14} color="var(--success)" /> : <Copy size={14} />}
+                            {copied ? 'Copied!' : 'Copy'}
+                        </button>
+                        <button
+                            onClick={handleDownload}
+                            style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', padding: '0.4rem 0.8rem', background: 'var(--bg-tertiary)', border: '1px solid var(--border-color)', color: 'var(--text-secondary)', borderRadius: '6px', cursor: 'pointer', fontSize: '0.8rem', transition: 'all 0.2s' }}
+                            onMouseOver={(e) => e.currentTarget.style.color = 'white'}
+                            onMouseOut={(e) => e.currentTarget.style.color = 'var(--text-secondary)'}
+                        >
+                            <Download size={14} /> Download .sql
+                        </button>
+                    </div>
+                )}
             </div>
 
             <div
